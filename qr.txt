@@ -1,0 +1,279 @@
+// D:\Multilingual Dataset\v2\exam_ui\frontend\question_renderer.js
+// Question Renderer - Dynamically render questions based on type
+
+class QuestionRenderer {
+    constructor() {
+        this.questionDisplay = document.getElementById('question-display');
+        this.answerSection = document.getElementById('answer-section');
+        this.instructionsContent = document.getElementById('instructions-content');
+    }
+    
+    render(questionData, currentAnswer, instructions) {
+        // Clear previous content
+        this.questionDisplay.innerHTML = '';
+        this.answerSection.innerHTML = '';
+        
+        // Update instructions
+        this.instructionsContent.textContent = instructions;
+        
+        // Add question type and subject badges
+        const badgesHTML = `
+            <div style="margin-bottom: 15px;">
+                <span class="question-type-badge ${questionData.question_type.toLowerCase().replace('-', '-')}">${questionData.question_type}</span>
+                <span class="subject-badge">${questionData.subject}</span>
+            </div>
+        `;
+        this.questionDisplay.innerHTML = badgesHTML;
+        
+        // Render based on question type
+        const questionType = questionData.question_type;
+        
+        if (questionType === 'MCQ-Single') {
+            this.renderMCQSingle(questionData, currentAnswer);
+        } else if (questionType === 'MCQ-Multiple') {
+            this.renderMCQMultiple(questionData, currentAnswer);
+        } else if (questionType === 'Numerical') {
+            this.renderNumerical(questionData, currentAnswer);
+        } else if (questionType === 'Matching') {
+            this.renderMatching(questionData, currentAnswer);
+        } else {
+            this.questionDisplay.innerHTML += '<p>Unknown question type</p>';
+        }
+    }
+    
+    renderMCQSingle(questionData, currentAnswer) {
+        // Render question images with spatial layout
+        this.renderQuestionImages(questionData);
+        
+        // Render options as radio buttons
+        const optionsHTML = this.createMCQOptions(questionData, currentAnswer, 'radio');
+        this.answerSection.innerHTML = optionsHTML;
+        
+        // Add event listeners
+        this.setupMCQListeners('radio');
+    }
+    
+    renderMCQMultiple(questionData, currentAnswer) {
+        // Render question images with spatial layout
+        this.renderQuestionImages(questionData);
+        
+        // Render options as checkboxes
+        const optionsHTML = this.createMCQOptions(questionData, currentAnswer, 'checkbox');
+        this.answerSection.innerHTML = optionsHTML;
+        
+        // Add event listeners
+        this.setupMCQListeners('checkbox');
+    }
+    
+    renderMatching(questionData, currentAnswer) {
+        // Matching is treated as MCQ-Single
+        this.renderMCQSingle(questionData, currentAnswer);
+    }
+    
+    renderNumerical(questionData, currentAnswer) {
+        // Render question images
+        const questionCrops = questionData.crops.filter(c => c.type === 'question');
+        const anchorCrop = questionData.crops.find(c => c.type === 'anchor');
+        
+        // Find max dimensions for container
+        const maxX = Math.max(...questionData.crops.map(c => c.bbox[2]));
+        const maxY = Math.max(...questionData.crops.map(c => c.bbox[3]));
+        
+        const containerDiv = document.createElement('div');
+        containerDiv.className = 'question-image-container';
+        containerDiv.style.width = `${maxX}px`;
+        containerDiv.style.height = `${maxY}px`;
+        
+        // Render question crops
+        questionCrops.forEach(crop => {
+            const cropDiv = document.createElement('div');
+            cropDiv.className = 'question-crop';
+            cropDiv.style.left = `${crop.bbox[0]}px`;
+            cropDiv.style.top = `${crop.bbox[1]}px`;
+            
+            const img = document.createElement('img');
+            img.style.maxWidth = '100%';
+            img.style.height = 'auto';
+            img.style.objectFit = 'contain';
+            img.src = `${window.IMAGES_BASE_URL || '/static/images'}/${questionData.image_folder}/${crop.filename}`;
+            cropDiv.appendChild(img);
+
+            containerDiv.appendChild(cropDiv);
+        });
+
+        // Render anchor with input overlay
+        if (anchorCrop) {
+            const anchorDiv = document.createElement('div');
+            anchorDiv.className = 'question-crop';
+            anchorDiv.style.left = `${anchorCrop.bbox[0]}px`;
+            anchorDiv.style.top = `${anchorCrop.bbox[1]}px`;
+
+            const anchorImg = document.createElement('img');
+            anchorImg.src = `${window.IMAGES_BASE_URL || '/static/images'}/${questionData.image_folder}/${anchorCrop.filename}`;
+            anchorDiv.appendChild(anchorImg);
+            
+            // Create input overlay at textbox position
+            if (anchorCrop.textbox_position) {
+                const inputOverlay = document.createElement('div');
+                inputOverlay.className = 'numerical-input-box';
+                inputOverlay.id = 'numerical-input';
+                inputOverlay.style.position = 'absolute';
+                inputOverlay.style.left = `${anchorCrop.textbox_position[0]}px`;
+                inputOverlay.style.top = `${anchorCrop.textbox_position[1]}px`;
+                inputOverlay.style.width = `${anchorCrop.textbox_size[0]}px`;
+                inputOverlay.style.height = `${anchorCrop.textbox_size[1]}px`;
+
+                const currentValue = currentAnswer?.answer || '';
+                inputOverlay.textContent = currentValue;
+                inputOverlay.dataset.value = currentValue;
+
+                // Set visual state
+                if (currentValue) {
+                    inputOverlay.classList.add('filled');
+                }
+
+                // Click → open numpad
+                inputOverlay.addEventListener('click', () => {
+                    // Add active class for styling (e.g. focus glow)
+                    document.querySelectorAll('.numerical-input-box').forEach(el => el.classList.remove('active'));
+                    inputOverlay.classList.add('active');
+
+                    window.numpad.open(currentValue, (newValue) => {
+                        // Update text
+                        inputOverlay.textContent = newValue;
+                        inputOverlay.dataset.value = newValue;
+
+                        // Update style
+                        if (newValue) {
+                            inputOverlay.classList.add('filled');
+                        } else {
+                            inputOverlay.classList.remove('filled');
+                        }
+
+                        // Save answer automatically
+                        if (window.app && window.app.answerHandler) {
+                            window.app.answerHandler.setNumericalValue(newValue);
+                        }
+                    });
+                });
+
+                anchorDiv.appendChild(inputOverlay);
+            }
+            
+            containerDiv.appendChild(anchorDiv);
+        }
+        
+        this.questionDisplay.appendChild(containerDiv);
+    }
+    
+    renderQuestionImages(questionData) {
+        const questionCrops = questionData.crops.filter(c => c.type === 'question');
+        
+        if (questionCrops.length === 0) return;
+        
+        // Find container dimensions
+        const maxX = Math.max(...questionData.crops.map(c => c.bbox[2]));
+        const maxY = Math.max(...questionData.crops.map(c => c.bbox[3]));
+        
+        const containerDiv = document.createElement('div');
+        containerDiv.className = 'question-image-container';
+        containerDiv.style.width = `${maxX}px`;
+        containerDiv.style.height = `${maxY}px`;
+        
+        // Render each crop at its position
+        questionCrops.forEach(crop => {
+            const cropDiv = document.createElement('div');
+            cropDiv.className = 'question-crop';
+            cropDiv.style.left = `${crop.bbox[0]}px`;
+            cropDiv.style.top = `${crop.bbox[1]}px`;
+            
+            const img = document.createElement('img');
+            img.src = `${window.IMAGES_BASE_URL || '/static/images'}/${questionData.image_folder}/${crop.filename}`;
+            img.alt = 'Question';
+            cropDiv.appendChild(img);
+            
+            containerDiv.appendChild(cropDiv);
+        });
+        
+        this.questionDisplay.appendChild(containerDiv);
+    }
+    
+    createMCQOptions(questionData, currentAnswer, inputType) {
+        const optionCrops = questionData.crops.filter(c => c.type === 'option');
+        const options = ['A', 'B', 'C', 'D'];
+        
+        const currentSelection = currentAnswer?.answer || (inputType === 'checkbox' ? [] : null);
+        
+        let html = '<div class="mcq-options">';
+        
+        options.forEach((option, idx) => {
+            const isSelected = inputType === 'checkbox' 
+                ? (Array.isArray(currentSelection) && currentSelection.includes(option))
+                : (currentSelection === option);
+            
+            const optionCrop = optionCrops[idx];
+            const imagePath = optionCrop 
+                ? `${window.IMAGES_BASE_URL || '/static/images'}/${questionData.image_folder}/${optionCrop.filename}`
+                : '';
+            
+            html += `
+                <div class="mcq-option ${isSelected ? 'selected' : ''}" data-option="${option}">
+                    <input 
+                        type="${inputType}" 
+                        name="mcq-answer" 
+                        value="${option}"
+                        id="option-${option}"
+                        ${isSelected ? 'checked' : ''}
+                    />
+                    <label class="mcq-option-label" for="option-${option}">${option}</label>
+                    <div class="mcq-option-content">
+                        ${imagePath ? `<img src="${imagePath}" alt="Option ${option}">` : `Option ${option}`}
+                    </div>
+                </div>
+            `;
+        });
+        
+        html += '</div>';
+        return html;
+    }
+    
+    setupMCQListeners(inputType) {
+        const options = document.querySelectorAll('.mcq-option');
+        
+        options.forEach(option => {
+            option.addEventListener('click', (e) => {
+                if (e.target.tagName !== 'INPUT') {
+                    const input = option.querySelector('input');
+                    
+                    if (inputType === 'radio') {
+                        input.checked = true;
+                        // Remove selected class from all
+                        options.forEach(opt => opt.classList.remove('selected'));
+                        option.classList.add('selected');
+                    } else {
+                        input.checked = !input.checked;
+                        option.classList.toggle('selected');
+                    }
+                    
+                    // Trigger change event
+                    input.dispatchEvent(new Event('change'));
+                }
+            });
+            
+            const input = option.querySelector('input');
+            input.addEventListener('change', () => {
+                if (inputType === 'radio') {
+                    options.forEach(opt => opt.classList.remove('selected'));
+                    if (input.checked) {
+                        option.classList.add('selected');
+                    }
+                } else {
+                    option.classList.toggle('selected', input.checked);
+                }
+                
+                // Auto-save answer
+                window.app.answerHandler.saveCurrentAnswer();
+            });
+        });
+    }
+}

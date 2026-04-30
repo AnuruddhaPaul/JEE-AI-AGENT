@@ -1,0 +1,327 @@
+[
+  {
+    "index": 0,
+    "question_id": "2025_P2_Hindi_Chemistry_MCQ-Multiple_q1",
+    "question_type": "MCQ-Multiple",
+    "answer": [
+      "B",
+      "C",
+      "D"
+    ]
+  },
+  {
+    "index": 1,
+    "question_id": "2025_P2_Hindi_Chemistry_MCQ-Multiple_q2",
+    "question_type": "MCQ-Multiple",
+    "answer": [
+      "B",
+      "D"
+    ]
+  },
+  {
+    "index": 2,
+    "question_id": "2025_P2_Hindi_Chemistry_MCQ-Multiple_q3",
+    "question_type": "MCQ-Multiple",
+    "answer": [
+      "A",
+      "C",
+      "D"
+    ]
+  },
+  {
+    "index": 3,
+    "question_id": "2025_P2_Hindi_Chemistry_MCQ-Multiple_q4",
+    "question_type": "MCQ-Multiple",
+    "answer": [
+      "A",
+      "B",
+      "C",
+      "D"
+    ]
+  },
+  {
+    "index": 4,
+    "question_id": "2025_P2_Hindi_Chemistry_MCQ-Single_q1",
+    "question_type": "MCQ-Single",
+    "answer": "B"
+  },
+  {
+    "index": 5,
+    "question_id": "2025_P2_Hindi_Chemistry_MCQ-Single_q2",
+    "question_type": "MCQ-Single",
+    "answer": "B"
+  },
+  {
+    "index": 6,
+    "question_id": "2025_P2_Hindi_Chemistry_MCQ-Single_q3",
+    "question_type": "MCQ-Single",
+    "answer": null
+  },
+  {
+    "index": 7,
+    "question_id": "2025_P2_Hindi_Chemistry_MCQ-Single_q4",
+    "question_type": "MCQ-Single",
+    "answer": "C"
+  },
+  {
+    "index": 8,
+    "question_id": "2025_P2_Hindi_Chemistry_Numerical_q1",
+    "question_type": "Numerical",
+    "answer": "11"
+  },
+  {
+    "index": 9,
+    "question_id": "2025_P2_Hindi_Chemistry_Numerical_q2",
+    "question_type": "Numerical",
+    "answer": "1.42"
+  },
+  {
+    "index": 10,
+    "question_id": "2025_P2_Hindi_Chemistry_Numerical_q3",
+    "question_type": "Numerical",
+    "answer": "16"
+  },
+  {
+    "index": 11,
+    "question_id": "2025_P2_Hindi_Chemistry_Numerical_q4",
+    "question_type": "Numerical",
+    "answer": "4"
+  },
+  {
+    "index": 12,
+    "question_id": "2025_P2_Hindi_Chemistry_Numerical_q5",
+    "question_type": "Numerical",
+    "answer": "2.49"
+  },
+  {
+    "index": 13,
+    "question_id": "2025_P2_Hindi_Chemistry_Numerical_q6",
+    "question_type": "Numerical",
+    "answer": "106"
+  },
+  {
+    "index": 14,
+    "question_id": "2025_P2_Hindi_Chemistry_Numerical_q7",
+    "question_type": "Numerical",
+    "answer": "4.9"
+  },
+  {
+    "index": 15,
+    "question_id": "2025_P2_Hindi_Chemistry_Numerical_q8",
+    "question_type": "Numerical",
+    "answer": "3"
+  },
+  {
+    "index": 16,
+    "question_id": "2025_P2_Hindi_Mathematics_MCQ-Multiple_q1",
+    "question_type": "MCQ-Multiple",
+    "answer": [
+      "A",
+      "C"
+    ]
+  },
+  {
+    "index": 17,
+    "question_id": "2025_P2_Hindi_Mathematics_MCQ-Multiple_q2",
+    "question_type": "MCQ-Multiple",
+    "answer": [
+      "A"
+    ]
+  },
+  {
+    "index": 18,
+    "question_id": "2025_P2_Hindi_Mathematics_MCQ-Multiple_q3",
+    "question_type": "MCQ-Multiple",
+    "answer": [
+      "B",
+      "D"
+    ]
+  },
+  {
+    "index": 19,
+    "question_id": "2025_P2_Hindi_Mathematics_MCQ-Multiple_q4",
+    "question_type": "MCQ-Multiple",
+    "answer": [
+      "A",
+      "C",
+      "D"
+    ]
+  },
+  {
+    "index": 20,
+    "question_id": "2025_P2_Hindi_Mathematics_MCQ-Single_q1",
+    "question_type": "MCQ-Single",
+    "answer": "C"
+  },
+  {
+    "index": 21,
+    "question_id": "2025_P2_Hindi_Mathematics_MCQ-Single_q2",
+    "question_type": "MCQ-Single",
+    "answer": "A"
+  },
+  {
+    "index": 22,
+    "question_id": "2025_P2_Hindi_Mathematics_MCQ-Single_q3",
+    "question_type": "MCQ-Single",
+    "answer": "C"
+  },
+  {
+    "index": 23,
+    "question_id": "2025_P2_Hindi_Mathematics_MCQ-Single_q4",
+    "question_type": "MCQ-Single",
+    "answer": "A"
+  },
+  {
+    "index": 24,
+    "question_id": "2025_P2_Hindi_Mathematics_Numerical_q1",
+    "question_type": "Numerical",
+    "answer": "1"
+  },
+  {
+    "index": 25,
+    "question_id": "2025_P2_Hindi_Mathematics_Numerical_q2",
+    "question_type": "Numerical",
+    "answer": "5"
+  },
+  {
+    "index": 26,
+    "question_id": "2025_P2_Hindi_Mathematics_Numerical_q3",
+    "question_type": "Numerical",
+    "answer": "0.15"
+  },
+  {
+    "index": 27,
+    "question_id": "2025_P2_Hindi_Mathematics_Numerical_q4",
+    "question_type": "Numerical",
+    "answer": "1"
+  },
+  {
+    "index": 28,
+    "question_id": "2025_P2_Hindi_Mathematics_Numerical_q5",
+    "question_type": "Numerical",
+    "answer": "2"
+  },
+  {
+    "index": 29,
+    "question_id": "2025_P2_Hindi_Mathematics_Numerical_q6",
+    "question_type": "Numerical",
+    "answer": "-1"
+  },
+  {
+    "index": 30,
+    "question_id": "2025_P2_Hindi_Mathematics_Numerical_q7",
+    "question_type": "Numerical",
+    "answer": "1"
+  },
+  {
+    "index": 31,
+    "question_id": "2025_P2_Hindi_Mathematics_Numerical_q8",
+    "question_type": "Numerical",
+    "answer": "2"
+  },
+  {
+    "index": 32,
+    "question_id": "2025_P2_Hindi_Physics_MCQ-Multiple_q1",
+    "question_type": "MCQ-Multiple",
+    "answer": [
+      "B",
+      "C",
+      "D"
+    ]
+  },
+  {
+    "index": 33,
+    "question_id": "2025_P2_Hindi_Physics_MCQ-Multiple_q2",
+    "question_type": "MCQ-Multiple",
+    "answer": [
+      "A",
+      "D"
+    ]
+  },
+  {
+    "index": 34,
+    "question_id": "2025_P2_Hindi_Physics_MCQ-Multiple_q3",
+    "question_type": "MCQ-Multiple",
+    "answer": [
+      "A",
+      "B",
+      "D"
+    ]
+  },
+  {
+    "index": 35,
+    "question_id": "2025_P2_Hindi_Physics_MCQ-Multiple_q4",
+    "question_type": "MCQ-Multiple",
+    "answer": [
+      "A",
+      "C",
+      "D"
+    ]
+  },
+  {
+    "index": 36,
+    "question_id": "2025_P2_Hindi_Physics_MCQ-Single_q1",
+    "question_type": "MCQ-Single",
+    "answer": "B"
+  },
+  {
+    "index": 37,
+    "question_id": "2025_P2_Hindi_Physics_MCQ-Single_q2",
+    "question_type": "MCQ-Single",
+    "answer": "C"
+  },
+  {
+    "index": 38,
+    "question_id": "2025_P2_Hindi_Physics_MCQ-Single_q3",
+    "question_type": "MCQ-Single",
+    "answer": "C"
+  },
+  {
+    "index": 39,
+    "question_id": "2025_P2_Hindi_Physics_Numerical_q1",
+    "question_type": "Numerical",
+    "answer": "1"
+  },
+  {
+    "index": 40,
+    "question_id": "2025_P2_Hindi_Physics_Numerical_q2",
+    "question_type": "Numerical",
+    "answer": "6.8"
+  },
+  {
+    "index": 41,
+    "question_id": "2025_P2_Hindi_Physics_Numerical_q3",
+    "question_type": "Numerical",
+    "answer": "1.6"
+  },
+  {
+    "index": 42,
+    "question_id": "2025_P2_Hindi_Physics_Numerical_q4",
+    "question_type": "Numerical",
+    "answer": "3"
+  },
+  {
+    "index": 43,
+    "question_id": "2025_P2_Hindi_Physics_Numerical_q5",
+    "question_type": "Numerical",
+    "answer": "12"
+  },
+  {
+    "index": 44,
+    "question_id": "2025_P2_Hindi_Physics_Numerical_q6",
+    "question_type": "Numerical",
+    "answer": "10"
+  },
+  {
+    "index": 45,
+    "question_id": "2025_P2_Hindi_Physics_Numerical_q7",
+    "question_type": "Numerical",
+    "answer": "405"
+  },
+  {
+    "index": 46,
+    "question_id": "2025_P2_Hindi_Physics_Numerical_q8",
+    "question_type": "Numerical",
+    "answer": "20"
+  }
+]
