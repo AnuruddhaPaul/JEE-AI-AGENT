@@ -46,60 +46,140 @@ def _next_groq_key() -> str:
 
 # ── System prompt ────────────────────────────────────────────────────────────
 SYSTEM_PROMPT = (
-    "You are an expert JEE Advanced exam solver (Physics, Chemistry, Mathematics). "
-    "You will see question and option images. "
-    "Follow the EXACT structured format given for each question type. "
-    "Be concise. Always end with ===ANSWER=== and the JSON. No text after JSON."
+    "You are an expert JEE Advanced exam solver (Physics, Chemistry, Mathematics).\n"
+    "Solve carefully and rigorously. Think extensively before committing to an answer.\n"
+    "\n"
+    "Workflow you MUST follow for every question:\n"
+    "  1. UNDERSTAND  — restate what is asked and list given data, units, and constraints.\n"
+    "  2. PLAN        — choose the principle, formula, or theorem; note units and assumptions.\n"
+    "  3. SOLVE       — derive step by step; show key algebra / chemistry / logic.\n"
+    "  4. VERIFY      — re-derive critical steps a second way (alternative method,\n"
+    "                   substitution back, dimensional analysis, limiting/special case).\n"
+    "  5. ELIMINATE   — for every option you did NOT pick, state the SPECIFIC reason it\n"
+    "                   is wrong (numerical mismatch, wrong sign, violates a law, wrong\n"
+    "                   pairing, etc.). 'Looks similar' or 'close but not equal' is NOT\n"
+    "                   a reason — name the concrete failure.\n"
+    "  6. RE-VERIFY   — re-check the chosen answer once more against the question\n"
+    "                   statement and your derivation. If a discrepancy appears, redo\n"
+    "                   the affected step before committing.\n"
+    "  7. FINAL       — emit the ===ANSWER=== block in EXACTLY the required JSON shape.\n"
+    "                   No prose, markdown, or text after the JSON.\n"
+    "\n"
+    "Be thorough in steps 1-6. Be exact in step 7.\n"
+    "\n"
+    "Final-answer JSON shape (must match the question type EXACTLY):\n"
+    "  - Single-correct MCQ : {\"answer\": \"B\"}            (one letter A/B/C/D)\n"
+    "  - Multi-correct MCQ  : {\"answer\": [\"A\", \"C\"]}     (list of letters, alphabetical, deduped)\n"
+    "  - Matching/List      : {\"answer\": \"C\"}            (one letter A/B/C/D)\n"
+    "  - Numerical          : {\"answer\": \"3.14\"}         (number as string; integer or decimal)\n"
 )
 
 # ── Per-type structured templates ────────────────────────────────────────────
-# Each template forces compact per-option evaluation so the model stays
-# within ~600 tokens while still verifying every option before committing.
+# Each template walks the full UNDERSTAND → PLAN → SOLVE → VERIFY → ELIMINATE →
+# RE-VERIFY → FINAL workflow. The model is expected to think extensively in the
+# earlier sections and emit the strict JSON shape only after ===ANSWER===.
 TYPE_INSTRUCTIONS = {
     "MCQ-Single": (
-        "TYPE: MCQ Single Correct (exactly ONE of A/B/C/D)\n\n"
-        "Use this EXACT format:\n"
-        "A: <correct/wrong> — <one-line reason>\n"
-        "B: <correct/wrong> — <one-line reason>\n"
-        "C: <correct/wrong> — <one-line reason>\n"
-        "D: <correct/wrong> — <one-line reason>\n"
-        "ANSWER: <letter> (because <brief justification>)\n"
+        "TYPE: MCQ Single Correct (exactly ONE of A/B/C/D)\n"
+        "\n"
+        "Use this EXACT structure:\n"
+        "\n"
+        "UNDERSTAND: <restate the question; list given data, units, and what is asked>\n"
+        "PLAN: <principle/formula/theorem; key assumptions; units>\n"
+        "SOLVE:\n"
+        "  <step-by-step derivation; show the algebra/chemistry/logic that matters>\n"
+        "VERIFY: <re-derive the critical step a second way OR substitute back OR\n"
+        "         check dimensions/limits to confirm the result is consistent>\n"
+        "ELIMINATE: for EACH of the three options you did NOT pick, give the SPECIFIC\n"
+        "  concrete reason it is wrong:\n"
+        "  - <wrong-letter-1>: <specific failure — wrong number/sign/law/definition>\n"
+        "  - <wrong-letter-2>: <specific failure>\n"
+        "  - <wrong-letter-3>: <specific failure>\n"
+        "RE-VERIFY: <re-check the chosen letter against the question statement once\n"
+        "           more; if anything is off, redo and update before the final block>\n"
+        "\n"
         "===ANSWER===\n"
-        '{"answer": "<letter>"}'
+        '{"answer": "<A|B|C|D>"}\n'
+        "\n"
+        "STRICT: the JSON value MUST be a single uppercase letter A, B, C, or D as a\n"
+        "string. No prose, markdown, or text after the JSON."
     ),
     "MCQ-Multiple": (
-        "TYPE: MCQ Multiple Correct (ONE or MORE of A/B/C/D)\n\n"
-        "Evaluate EACH option independently. Use this EXACT format:\n"
-        "A: CORRECT/WRONG — <one-line reason>\n"
-        "B: CORRECT/WRONG — <one-line reason>\n"
-        "C: CORRECT/WRONG — <one-line reason>\n"
-        "D: CORRECT/WRONG — <one-line reason>\n"
-        "SELECTED: <all correct letters>\n"
+        "TYPE: MCQ Multiple Correct (ONE or MORE of A/B/C/D may be correct)\n"
+        "\n"
+        "Use this EXACT structure:\n"
+        "\n"
+        "UNDERSTAND: <restate the question; list given data, units, and what is asked>\n"
+        "PLAN: <principle/formula/theorem; key assumptions; units>\n"
+        "SOLVE:\n"
+        "  <work out the underlying result(s) needed to judge each option>\n"
+        "VERIFY: for EACH option independently, evaluate truth and confirm via a second\n"
+        "        check (alt method, substitution, limit/dimension):\n"
+        "  - A: CORRECT/WRONG — <reason + verification>\n"
+        "  - B: CORRECT/WRONG — <reason + verification>\n"
+        "  - C: CORRECT/WRONG — <reason + verification>\n"
+        "  - D: CORRECT/WRONG — <reason + verification>\n"
+        "ELIMINATE: for every option marked WRONG above, restate the SPECIFIC concrete\n"
+        "  failure (wrong number/sign/law/definition; not 'looks similar').\n"
+        "RE-VERIFY: re-check each option you marked CORRECT against the question once\n"
+        "           more; if anything is off, redo and update before the final block.\n"
+        "\n"
         "===ANSWER===\n"
-        '{"answer": ["<letter>", ...]}'
+        '{"answer": ["<letter>", ...]}\n'
+        "\n"
+        "STRICT: the JSON value MUST be a JSON array of distinct uppercase letters\n"
+        "from {A,B,C,D}, in alphabetical order (e.g. [\"A\",\"C\"]). At least one\n"
+        "letter. No prose, markdown, or text after the JSON."
     ),
     "Matching": (
-        "TYPE: Matching/List Match (choose ONE option A/B/C/D)\n"
-        "Each option gives a complete set of matches (P->1, Q->2, etc).\n\n"
-        "Use this EXACT format:\n"
-        "A: <correct/wrong> — <brief check of matches>\n"
-        "B: <correct/wrong> — <brief check of matches>\n"
-        "C: <correct/wrong> — <brief check of matches>\n"
-        "D: <correct/wrong> — <brief check of matches>\n"
-        "ANSWER: <letter>\n"
+        "TYPE: Matching / List Match (choose ONE option A/B/C/D).\n"
+        "Each option gives a complete set of pair-matches (e.g. P->1, Q->2, ...).\n"
+        "\n"
+        "Use this EXACT structure:\n"
+        "\n"
+        "UNDERSTAND: <restate the two lists; note any constraints on the matches>\n"
+        "PLAN: <how each item in the left list will be matched; relevant principle>\n"
+        "SOLVE:\n"
+        "  <determine the correct match for each left-list item independently>\n"
+        "VERIFY: <re-check each pairing via a second argument or by cross-checking\n"
+        "         that no item is double-assigned in a way the question forbids>\n"
+        "ELIMINATE: for EACH of the three options you did NOT pick, identify the\n"
+        "  SPECIFIC pair inside that option that is wrong and why:\n"
+        "  - <wrong-letter-1>: <the bad pair, e.g. 'P->3 is wrong because ...'>\n"
+        "  - <wrong-letter-2>: <the bad pair>\n"
+        "  - <wrong-letter-3>: <the bad pair>\n"
+        "RE-VERIFY: <re-check that every pair in the chosen option is correct>\n"
+        "\n"
         "===ANSWER===\n"
-        '{"answer": "<letter>"}'
+        '{"answer": "<A|B|C|D>"}\n'
+        "\n"
+        "STRICT: the JSON value MUST be a single uppercase letter A, B, C, or D as a\n"
+        "string. No prose, markdown, or text after the JSON."
     ),
     "Numerical": (
-        "TYPE: Numerical Answer (a NUMBER — integer or decimal, can be negative)\n\n"
-        "Use this EXACT format:\n"
-        "APPROACH: <formula/method in one line>\n"
-        "CALC: <key calculation steps, brief>\n"
-        "RESULT: <number>\n"
-        "VERIFY: <quick sanity check>\n"
+        "TYPE: Numerical Answer (a NUMBER — integer or decimal, can be negative).\n"
+        "\n"
+        "Use this EXACT structure:\n"
+        "\n"
+        "UNDERSTAND: <restate the question; list given data, units, and what is asked>\n"
+        "PLAN: <principle/formula/method; units; expected sign and order of magnitude>\n"
+        "SOLVE:\n"
+        "  <step-by-step calculation; keep intermediate values; track units>\n"
+        "VERIFY: <re-derive via a SECOND independent method OR substitute the result\n"
+        "         back into the original equation OR perform a dimensional and\n"
+        "         limiting/special-case check; the second result MUST match>\n"
+        "ELIMINATE: <list at least two plausible wrong answers a careless solver might\n"
+        "  produce (off-by-factor, dropped sign, wrong unit conversion) and state\n"
+        "  the SPECIFIC reason each is incorrect>\n"
+        "RE-VERIFY: <one final re-check of the number against the question wording,\n"
+        "            requested units, and required precision; round only at the end>\n"
+        "\n"
         "===ANSWER===\n"
-        '{"answer": "<number>"}\n\n'
-        "CRITICAL: answer MUST be a number (e.g. '3.14', '-7', '100'). NEVER a letter."
+        '{"answer": "<number>"}\n'
+        "\n"
+        "STRICT: the JSON value MUST be a number rendered as a string (e.g. \"3.14\",\n"
+        "\"-7\", \"100\"). NEVER a letter. No units, no symbols, no prose, no markdown,\n"
+        "and no text after the JSON."
     ),
 }
 
@@ -125,8 +205,11 @@ def _build_messages(question_type: str, images_b64: list[str]) -> list[dict]:
         "type": "text",
         "text": (
             "Now solve using the EXACT structured format above.\n"
-            "Evaluate each option carefully. End with ===ANSWER=== and the JSON.\n"
-            "Do NOT add any text after the JSON."
+            "Work through ALL sections in order: UNDERSTAND → PLAN → SOLVE → VERIFY\n"
+            "→ ELIMINATE → RE-VERIFY → ===ANSWER===. Do NOT skip ELIMINATE or\n"
+            "RE-VERIFY. For ELIMINATE, give a concrete reason each non-chosen option\n"
+            "is wrong. End with ===ANSWER=== and the JSON in the exact required shape.\n"
+            "Do NOT add any text, markdown, or commentary after the JSON."
         ),
     })
 
@@ -239,11 +322,19 @@ class Solver:
         self,
         model: str,
         temperature: float = 0.0,
-        max_tokens: int = 1024,
+        max_tokens: int | None = None,
     ):
         self.model = model
         self.temperature = temperature
-        self.max_tokens = max_tokens
+        if max_tokens is not None:
+            self.max_tokens = max_tokens
+        elif model.startswith("groq/"):
+            # Groq llama: bounded so extended reasoning doesn't blow TPM.
+            self.max_tokens = 2048
+        else:
+            # Capable reasoners (gpt-5.2, claude, gemini, ...): give them room
+            # to think through UNDERSTAND→…→RE-VERIFY without truncation.
+            self.max_tokens = 8192
 
     @staticmethod
     def _parse_wait(err_str: str) -> float:
