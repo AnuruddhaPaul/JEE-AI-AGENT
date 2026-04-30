@@ -46,48 +46,60 @@ def _next_groq_key() -> str:
 
 # ── System prompt ────────────────────────────────────────────────────────────
 SYSTEM_PROMPT = (
-    "You are an expert JEE Advanced exam solver with deep knowledge of "
-    "Physics, Chemistry, and Mathematics. "
-    "You will be shown question and option images from the JEE Advanced exam. "
-    "Reason step-by-step, then end your response with ===ANSWER=== followed by "
-    "the JSON answer block. No text after the JSON."
+    "You are an expert JEE Advanced exam solver (Physics, Chemistry, Mathematics). "
+    "You will see question and option images. "
+    "Follow the EXACT structured format given for each question type. "
+    "Be concise. Always end with ===ANSWER=== and the JSON. No text after JSON."
 )
 
-# ── Per-type instructions ────────────────────────────────────────────────────
+# ── Per-type structured templates ────────────────────────────────────────────
+# Each template forces compact per-option evaluation so the model stays
+# within ~600 tokens while still verifying every option before committing.
 TYPE_INSTRUCTIONS = {
     "MCQ-Single": (
-        "QUESTION TYPE: MCQ Single Correct\n"
-        "Exactly ONE of A, B, C, D is correct.\n"
-        "After reasoning, end with:\n"
+        "TYPE: MCQ Single Correct (exactly ONE of A/B/C/D)\n\n"
+        "Use this EXACT format:\n"
+        "A: <correct/wrong> — <one-line reason>\n"
+        "B: <correct/wrong> — <one-line reason>\n"
+        "C: <correct/wrong> — <one-line reason>\n"
+        "D: <correct/wrong> — <one-line reason>\n"
+        "ANSWER: <letter> (because <brief justification>)\n"
         "===ANSWER===\n"
-        '{"answer": "<letter>"}\n'
-        'Example: ===ANSWER===\n{"answer": "B"}'
+        '{"answer": "<letter>"}'
     ),
     "MCQ-Multiple": (
-        "QUESTION TYPE: MCQ Multiple Correct\n"
-        "One OR MORE of A, B, C, D are correct.\n"
-        "After reasoning, end with:\n"
+        "TYPE: MCQ Multiple Correct (ONE or MORE of A/B/C/D)\n\n"
+        "Evaluate EACH option independently. Use this EXACT format:\n"
+        "A: CORRECT/WRONG — <one-line reason>\n"
+        "B: CORRECT/WRONG — <one-line reason>\n"
+        "C: CORRECT/WRONG — <one-line reason>\n"
+        "D: CORRECT/WRONG — <one-line reason>\n"
+        "SELECTED: <all correct letters>\n"
         "===ANSWER===\n"
-        '{"answer": ["<letter>", ...]}\n'
-        'Example: ===ANSWER===\n{"answer": ["A", "C"]}'
+        '{"answer": ["<letter>", ...]}'
     ),
     "Matching": (
-        "QUESTION TYPE: Matching / List Match\n"
-        "The options show complete match combinations (e.g. P->1, Q->2, R->3, S->4).\n"
-        "Choose the SINGLE option (A/B/C/D) with the correct match.\n"
-        "After reasoning, end with:\n"
+        "TYPE: Matching/List Match (choose ONE option A/B/C/D)\n"
+        "Each option gives a complete set of matches (P->1, Q->2, etc).\n\n"
+        "Use this EXACT format:\n"
+        "A: <correct/wrong> — <brief check of matches>\n"
+        "B: <correct/wrong> — <brief check of matches>\n"
+        "C: <correct/wrong> — <brief check of matches>\n"
+        "D: <correct/wrong> — <brief check of matches>\n"
+        "ANSWER: <letter>\n"
         "===ANSWER===\n"
-        '{"answer": "<letter>"}\n'
-        'Example: ===ANSWER===\n{"answer": "C"}'
+        '{"answer": "<letter>"}'
     ),
     "Numerical": (
-        "QUESTION TYPE: Numerical Answer\n"
-        "The answer is a NUMBER (integer or decimal, can be negative). NOT a letter.\n"
-        "After reasoning, end with:\n"
+        "TYPE: Numerical Answer (a NUMBER — integer or decimal, can be negative)\n\n"
+        "Use this EXACT format:\n"
+        "APPROACH: <formula/method in one line>\n"
+        "CALC: <key calculation steps, brief>\n"
+        "RESULT: <number>\n"
+        "VERIFY: <quick sanity check>\n"
         "===ANSWER===\n"
-        '{"answer": "<number_as_string>"}\n'
-        'Example: ===ANSWER===\n{"answer": "3.14"}\n'
-        "CRITICAL: answer must be a number like '42' or '-7.5', NEVER a letter like 'A'."
+        '{"answer": "<number>"}\n\n'
+        "CRITICAL: answer MUST be a number (e.g. '3.14', '-7', '100'). NEVER a letter."
     ),
 }
 
@@ -112,10 +124,9 @@ def _build_messages(question_type: str, images_b64: list[str]) -> list[dict]:
     content.append({
         "type": "text",
         "text": (
-            "Now reason through the problem and give your final answer.\n"
-            "IMPORTANT: You MUST choose from the options shown (A, B, C, or D).\n"
-            "End your response with EXACTLY:\n===ANSWER===\n"
-            + _answer_template(question_type)
+            "Now solve using the EXACT structured format above.\n"
+            "Evaluate each option carefully. End with ===ANSWER=== and the JSON.\n"
+            "Do NOT add any text after the JSON."
         ),
     })
 
