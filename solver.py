@@ -255,7 +255,12 @@ class Solver:
             except litellm.RateLimitError as e:
                 if len(_KEY_POOL) > 1:
                     _next_groq_key()
-                    wait = 2.0
+                    # After cycling through all keys once, pause 45s to let TPM refill
+                    if (attempt + 1) % len(_KEY_POOL) == 0:
+                        wait = 45.0
+                        print(f"  [Solver] All keys exhausted, waiting {wait}s for TPM recovery...")
+                    else:
+                        wait = 2.0
                 else:
                     wait = 5 * (2 ** attempt)
                     m = re.search(r'try again in (\d+(?:\.\d+)?)s', str(e))
