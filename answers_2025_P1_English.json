@@ -125,28 +125,10 @@
     ]
   },
   {
-    "index": 18,
-    "question_id": "2025_P1_English_Mathematics_MCQ-Multiple_q3",
-    "question_type": "MCQ-Multiple",
-    "answer": null
-  },
-  {
-    "index": 19,
-    "question_id": "2025_P1_English_Mathematics_MCQ-Single_q1",
-    "question_type": "MCQ-Single",
-    "answer": null
-  },
-  {
     "index": 20,
     "question_id": "2025_P1_English_Mathematics_MCQ-Single_q2",
     "question_type": "MCQ-Single",
     "answer": "B"
-  },
-  {
-    "index": 21,
-    "question_id": "2025_P1_English_Mathematics_MCQ-Single_q3",
-    "question_type": "MCQ-Single",
-    "answer": null
   },
   {
     "index": 22,
@@ -159,12 +141,6 @@
     "question_id": "2025_P1_English_Mathematics_Matching_q1",
     "question_type": "Matching",
     "answer": "C"
-  },
-  {
-    "index": 24,
-    "question_id": "2025_P1_English_Mathematics_Matching_q2",
-    "question_type": "Matching",
-    "answer": null
   },
   {
     "index": 25,
@@ -219,12 +195,6 @@
     ]
   },
   {
-    "index": 33,
-    "question_id": "2025_P1_English_Physics_MCQ-Multiple_q2",
-    "question_type": "MCQ-Multiple",
-    "answer": null
-  },
-  {
     "index": 34,
     "question_id": "2025_P1_English_Physics_MCQ-Multiple_q3",
     "question_type": "MCQ-Multiple",
@@ -232,6 +202,36 @@
       "A",
       "C"
     ]
+  },
+  {
+    "index": 18,
+    "question_id": "2025_P1_English_Mathematics_MCQ-Multiple_q3",
+    "question_type": "MCQ-Multiple",
+    "answer": null
+  },
+  {
+    "index": 19,
+    "question_id": "2025_P1_English_Mathematics_MCQ-Single_q1",
+    "question_type": "MCQ-Single",
+    "answer": null
+  },
+  {
+    "index": 21,
+    "question_id": "2025_P1_English_Mathematics_MCQ-Single_q3",
+    "question_type": "MCQ-Single",
+    "answer": null
+  },
+  {
+    "index": 24,
+    "question_id": "2025_P1_English_Mathematics_Matching_q2",
+    "question_type": "Matching",
+    "answer": null
+  },
+  {
+    "index": 33,
+    "question_id": "2025_P1_English_Physics_MCQ-Multiple_q2",
+    "question_type": "MCQ-Multiple",
+    "answer": null
   },
   {
     "index": 35,
@@ -274,29 +274,5 @@
     "question_id": "2025_P1_English_Physics_Matching_q3",
     "question_type": "Matching",
     "answer": null
-  },
-  {
-    "index": 42,
-    "question_id": "2025_P1_English_Physics_Numerical_q1",
-    "question_type": "Numerical",
-    "answer": "2"
-  },
-  {
-    "index": 43,
-    "question_id": "2025_P1_English_Physics_Numerical_q2",
-    "question_type": "Numerical",
-    "answer": "16"
-  },
-  {
-    "index": 44,
-    "question_id": "2025_P1_English_Physics_Numerical_q3",
-    "question_type": "Numerical",
-    "answer": "3"
-  },
-  {
-    "index": 45,
-    "question_id": "2025_P1_English_Physics_Numerical_q4",
-    "question_type": "Numerical",
-    "answer": "0.5"
   }
 ]
