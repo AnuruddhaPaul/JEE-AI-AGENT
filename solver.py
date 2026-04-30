@@ -245,13 +245,32 @@ class Solver:
         self.temperature = temperature
         self.max_tokens = max_tokens
 
-    def solve(self, question_type: str, images_b64: list[str], max_retries: int = 6) -> Any:
+    @staticmethod
+    def _parse_wait(err_str: str) -> float:
+        """
+        Parse the 'try again in ...' wait time from a Groq rate-limit error.
+        Handles both 'Xs' (TPM, seconds) and 'Xm Y.Zs' (TPD, minutes+seconds).
+        Returns wait time in seconds, capped at 1800s (30 min).
+        """
+        # e.g. "try again in 28m2.38s"
+        m = re.search(r'try again in (?:(\d+)m)?(\d+(?:\.\d+)?)s', err_str)
+        if m:
+            minutes = int(m.group(1)) if m.group(1) else 0
+            seconds = float(m.group(2))
+            return min(minutes * 60 + seconds + 2.0, 1800.0)
+        # fallback
+        return 5.0
+
+    def solve(self, question_type: str, images_b64: list[str], max_retries: int = 12) -> Any:
         """
         Solve one question given its type and base64-encoded PNG images.
         Uses direct instruction prompt with ===ANSWER=== marker.
-        Rotates through 4 Groq API keys on rate limits.
+        Rotates through Groq API keys on rate limits, handling both TPM
+        (per-minute) and TPD (per-day) limits with proper wait extraction.
         """
         messages = _build_messages(question_type, images_b64)
+        all_daily = 0  # consecutive "all keys at daily limit" cycles
+
         for attempt in range(max_retries):
             try:
                 response = litellm.completion(
@@ -264,20 +283,35 @@ class Solver:
                 return _parse_answer(raw_text, question_type)
 
             except litellm.RateLimitError as e:
+                err_str = str(e)
+                is_daily = "per day" in err_str.lower() or "tokens per day" in err_str.lower()
+                wait = self._parse_wait(err_str)
+
                 if len(_KEY_POOL) > 1:
                     _next_groq_key()
-                    # After cycling through all keys once, pause 45s to let TPM refill
-                    if (attempt + 1) % len(_KEY_POOL) == 0:
-                        wait = 45.0
-                        print(f"  [Solver] All keys exhausted, waiting {wait}s for TPM recovery...")
+                    completed_cycle = (attempt + 1) % len(_KEY_POOL) == 0
+
+                    if completed_cycle:
+                        all_daily += 1
+                        if is_daily and wait > 60:
+                            # All keys at daily TPD limit — wait for the parsed reset time
+                            print(f"  [Solver] All keys at daily TPD limit. Waiting {wait:.0f}s for reset...")
+                        else:
+                            # TPM exhaustion on all keys — shorter wait
+                            wait = max(wait, 45.0)
+                            print(f"  [Solver] All keys TPM-exhausted, waiting {wait:.1f}s...")
                     else:
-                        wait = 2.0
+                        # Between keys in a cycle: short wait unless daily
+                        if is_daily:
+                            wait = 3.0  # rotate immediately, don't wait long per key
+                        else:
+                            wait = min(wait, 5.0)
                 else:
-                    wait = 5 * (2 ** attempt)
-                    m = re.search(r'try again in (\d+(?:\.\d+)?)s', str(e))
-                    if m:
-                        wait = float(m.group(1)) + 1.0
-                print(f"  [Solver] Rate limit, waiting {wait:.1f}s (attempt {attempt+1}/{max_retries})")
+                    # Single key — use parsed wait time
+                    wait = max(wait, 5 * (2 ** attempt))
+
+                kind = "TPD" if is_daily else "TPM"
+                print(f"  [Solver] {kind} limit, key rotated, waiting {wait:.1f}s (attempt {attempt+1}/{max_retries})")
                 time.sleep(wait)
 
             except Exception as e:

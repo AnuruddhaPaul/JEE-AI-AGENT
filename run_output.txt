@@ -1,0 +1,35 @@
+
+============================================================
+  Paper    : 2025_P1_English
+  Model    : groq/meta-llama/llama-4-scout-17b-16e-instruct
+  Submit   : True
+============================================================
+
+[1/4] Logging in...
+[ExamClient] Logged in. Session: anuruddha_paul_run_29
+[ExamClient] Total questions: 48
+
+[2/4] Fetching session...
+  Total questions: 48
+  Resuming from checkpoint: 31 already answered
+
+[3/4] Solving 48 questions...
+  Q001/48  [checkpoint] answer=['B', 'C']
+  Q002/48  [checkpoint] answer=['A', 'B']
+  Q003/48  [checkpoint] answer=['A', 'B']
+  Q004/48  [checkpoint] answer=A
+  Q005/48  [checkpoint] answer=B
+  Q006/48  [checkpoint] answer=B
+  Q007/48  [checkpoint] answer=B
+  Q008/48  [checkpoint] answer=A
+  Q009/48  [checkpoint] answer=C
+  Q010/48  [checkpoint] answer=D
+  Q011/48  [checkpoint] answer=100
+  Q012/48  [checkpoint] answer=2
+  Q013/48  [checkpoint] answer=-0.141
+  Q014/48  [checkpoint] answer=29.88
+  Q015/48  [checkpoint] answer=560
+  Q016/48  [checkpoint] answer=276
+  Q017/48  [checkpoint] answer=['A', 'C']
+  Q018/48  [checkpoint] answer=['A', 'B', 'C', 'D']
+  Q019/48  
