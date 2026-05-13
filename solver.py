@@ -184,7 +184,37 @@ TYPE_INSTRUCTIONS = {
 }
 
 
-# ── Message builder ──────────────────────────────────────────────────────────
+# ── Text-mode message builder (jee-text / sat-text portals) ─────────────────
+def _build_text_messages(question_type: str, question_text: str,
+                          options: dict[str, str] | None = None,
+                          subject: str = "JEE Advanced") -> list[dict]:
+    """
+    Build messages for text-based portals (no images).
+    options: {"A": "...", "B": "...", "C": "...", "D": "..."}  or None for Numerical.
+    """
+    instruction = TYPE_INSTRUCTIONS.get(question_type, TYPE_INSTRUCTIONS["MCQ-Single"])
+
+    opts_block = ""
+    if options:
+        opts_block = "\n".join(f"  ({k}) {v}" for k, v in sorted(options.items()) if v)
+        opts_block = f"\nAnswer options:\n{opts_block}"
+
+    user_msg = (
+        f"Solve this {subject} exam question.\n\n"
+        f"{instruction}\n\n"
+        f"Question:\n{question_text}"
+        f"{opts_block}\n\n"
+        "Now solve using the EXACT structured format above. "
+        "End with ===ANSWER=== and the JSON. Do NOT add any text after the JSON."
+    )
+
+    return [
+        {"role": "system", "content": SYSTEM_PROMPT},
+        {"role": "user",   "content": user_msg},
+    ]
+
+
+# ── Image-mode message builder ────────────────────────────────────────────────
 def _build_messages(question_type: str, images_b64: list[str]) -> list[dict]:
     instruction = TYPE_INSTRUCTIONS.get(question_type, TYPE_INSTRUCTIONS["MCQ-Single"])
 
@@ -356,12 +386,18 @@ class Solver:
         """
         Solve one question given its type and base64-encoded PNG images.
         Uses direct instruction prompt with ===ANSWER=== marker.
-        Rotates through Groq API keys on rate limits, handling both TPM
-        (per-minute) and TPD (per-day) limits with proper wait extraction.
+        Delegates retry/rotation logic to _call_with_retry.
         """
         messages = _build_messages(question_type, images_b64)
-        all_daily = 0  # consecutive "all keys at daily limit" cycles
+        return self._call_with_retry(messages, question_type, max_retries)
 
+    def _call_with_retry(self, messages: list[dict], question_type: str,
+                         max_retries: int = 12) -> Any:
+        """
+        Internal: call the LLM with pre-built messages and parse the answer.
+        Handles rate-limit rotation identical to solve()/solve_text().
+        """
+        all_daily = 0
         for attempt in range(max_retries):
             try:
                 response = litellm.completion(
@@ -377,32 +413,19 @@ class Solver:
                 err_str = str(e)
                 is_daily = "per day" in err_str.lower() or "tokens per day" in err_str.lower()
                 wait = self._parse_wait(err_str)
-
                 if len(_KEY_POOL) > 1:
                     _next_groq_key()
                     completed_cycle = (attempt + 1) % len(_KEY_POOL) == 0
-
                     if completed_cycle:
                         all_daily += 1
-                        if is_daily and wait > 60:
-                            # All keys at daily TPD limit — wait for the parsed reset time
-                            print(f"  [Solver] All keys at daily TPD limit. Waiting {wait:.0f}s for reset...")
-                        else:
-                            # TPM exhaustion on all keys — shorter wait
-                            wait = max(wait, 45.0)
-                            print(f"  [Solver] All keys TPM-exhausted, waiting {wait:.1f}s...")
+                        wait = max(wait, 45.0) if not is_daily else wait
+                        print(f"  [Solver] All keys exhausted, waiting {wait:.0f}s...")
                     else:
-                        # Between keys in a cycle: short wait unless daily
-                        if is_daily:
-                            wait = 3.0  # rotate immediately, don't wait long per key
-                        else:
-                            wait = min(wait, 5.0)
+                        wait = 3.0 if is_daily else min(wait, 5.0)
                 else:
-                    # Single key — use parsed wait time
                     wait = max(wait, 5 * (2 ** attempt))
-
                 kind = "TPD" if is_daily else "TPM"
-                print(f"  [Solver] {kind} limit, key rotated, waiting {wait:.1f}s (attempt {attempt+1}/{max_retries})")
+                print(f"  [Solver] {kind} limit, waiting {wait:.1f}s (attempt {attempt+1}/{max_retries})")
                 time.sleep(wait)
 
             except Exception as e:
@@ -411,4 +434,17 @@ class Solver:
                     time.sleep(3)
                 else:
                     return None
+        return None
+
+    def solve_text(self, question_type: str, question_text: str,
+                   options: dict | None = None,
+                   subject: str = "JEE Advanced",
+                   max_retries: int = 12) -> Any:
+        """
+        Solve one question from text content (no images).
+        For jee-text or sat portals where questions arrive as plain text.
+        Delegates retry/rotation logic to _call_with_retry.
+        """
+        messages = _build_text_messages(question_type, question_text, options, subject)
+        return self._call_with_retry(messages, question_type, max_retries)
         return None
